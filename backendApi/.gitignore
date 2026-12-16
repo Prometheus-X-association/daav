@@ -4,6 +4,7 @@
 /build
 
 *.ini
+!pytest.ini
 
 # Logs
 logs

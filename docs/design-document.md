@@ -512,7 +512,7 @@ To reproduce (manual) tests, you need to deploy DAAV using Docker or local insta
 
 Before testing DAAV, ensure you have:
 - Docker and Docker Compose installed (recommended), OR
-- Node.js 20 or 22 (Angular 19 also supports 18.19+), Python 3.10+ (the Docker image uses 3.13), MongoDB 7 for local installation
+- Node.js `^20.19.0 || ^22.12.0 || >=24.0.0` (Angular 21), Python 3.11 to 3.13 (not 3.14: Beanie does not support it yet; the Docker image uses 3.13), MongoDB 7 for local installation
 - Web browser (Chrome, Firefox, Edge, or Safari)
 
 ### Running Instructions (Docker - Recommended)
@@ -564,7 +564,7 @@ The DAAV testing strategy will focus on ensuring the accuracy, reliability, and 
 - Validate requirements and potential risks
 - Testing independent features
 - Internal unit tests (pytest, karma/jasmine)
-- Component-level testing (performance)
+- Component-level testing (HTTP API of a running instance)
 - Manual usage scenarios
 - Comprehensive test definitions
 
@@ -1170,6 +1170,21 @@ npm test                                      # Run tests (headless Chrome, watc
 npm test -- --watch=false                     # Single run (CI)
 npm test -- --watch=false --code-coverage     # With coverage
 ```
+
+### Component-level Tests
+
+**Black-box tests of the HTTP API (Python/Pytest + httpx):**
+- **Test Files**: `backendApi/component_tests/`
+- **Target**: a running DAAV instance (Docker stack or local installation); nothing of the application is imported or mocked
+- **Test Cases**: Test Cases 0 to 7 above (except Test Case 5, a user interface action), publication of the workflow result through the API output (node token, filters), isolation between users, deletion
+
+**Commands to run component-level tests:**
+```bash
+cd backendApi
+DAAV_URL=http://localhost:8081 DAAV_ADMIN_NEW_PASSWORD='<new admin password>' pytest component_tests -v
+```
+
+The test environment setup, the variables and the test execution reports of both levels are in the [Testing section of the README](../README.md#-testing).
 
 
 ## Partners & roles

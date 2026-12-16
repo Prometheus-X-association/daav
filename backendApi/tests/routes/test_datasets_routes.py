@@ -94,6 +94,20 @@ async def test_uploaded_file_is_written_outside_event_loop_thread(tmp_path):
 
 
 @pytest.mark.asyncio
+async def test_upload_of_a_forbidden_extension_is_a_400_listing_the_allowed_extensions(tmp_path):
+    """A forbidden file extension is refused with a 400 that lists the allowed extensions (it was a 500)"""
+    upload = Mock(filename="script.sh")
+    upload.read = AsyncMock(return_value=b"echo 1")
+
+    with patch.object(datasets, "UPLOAD_DIR", tmp_path), pytest.raises(HTTPException) as exc_info:
+        await datasets._save_upload_file(upload, Mock(id="user-1", username="alice"))
+
+    assert exc_info.value.status_code == status.HTTP_400_BAD_REQUEST
+    assert ".csv" in exc_info.value.detail
+    assert not (tmp_path / "user-1" / "script.sh").exists()
+
+
+@pytest.mark.asyncio
 async def test_create_dataset_keeps_the_client_error_of_the_service():
     """An HTTPException of add_connection (e.g. a forbidden file path) is returned as is, not as a 500"""
     dataset = FileDataset.model_construct(id=None, type="file", name="f", filePath="/etc/passwd")

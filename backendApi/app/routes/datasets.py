@@ -137,7 +137,7 @@ async def _save_upload_file(file: UploadFile, current_user: CurrentUser, folder:
     if not PathSecurityValidator.validate_file_extension(safe_filename):
         raise HTTPException(
             status_code=400,
-            detail=f"File extension not allowed. Allowed extensions: {PathSecurityValidator.ALLOWED_EXTENSIONS}"
+            detail=f"File extension not allowed. Allowed extensions: {sorted(SecurityConfig.ALLOWED_FILE_EXTENSIONS)}"
         )
 
     filename_parts = safe_filename.split('/')
