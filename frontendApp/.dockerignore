@@ -2,3 +2,5 @@ node_modules
 .vscode
 .angular
 uml
+# Not versioned (.gitignore): a local lock file must not reach the image
+package-lock.json
